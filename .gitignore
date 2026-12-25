@@ -1,0 +1,5 @@
+.pio/
+.DS_Store
+__pycache__/
+tools/host/run
+tools/host/run_t
