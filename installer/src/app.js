@@ -104,7 +104,7 @@ async function install() {
       await loader.writeFlash({ fileArray, flashMode: "keep", flashFreq: "keep", flashSize: "keep", eraseAll: false, compress: true,
         reportProgress: (i, done, total) => progress(Math.floor(100 * (sizes.slice(0, i).reduce((a, b) => a + b, 0) + sizes[i] * done / total) / all)) });
       stage = "done";
-      end = () => { say("Molecule Sim is on your board", "It’s restarting now. If the screen stays dark, unplug the board and plug it back in.", [installButton("Install on another board")]); progress(100); };
+      end = () => { say("Molecule Sim is on your board", "It’s restarting now. If it shows a test card, press any button on the board when the card has no red edge. If the screen stays dark, unplug the board and plug it back in.", [installButton("Install on another board")]); progress(100); };
     }
   } catch (e) {
     console.error(stage, e, log.join("\n"));

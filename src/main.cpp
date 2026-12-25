@@ -100,9 +100,9 @@ static void displayInit() {
   if (!fb || !dmaBuf[0] || !dmaBuf[1]) { Serial.println("alloc failed"); while (true) delay(1000); }
   pinMode(LED_POWER, OUTPUT); digitalWrite(LED_POWER, HIGH);
   rgbLedWrite(LED_DATA, 0, 0, 0);
+  bool known = screen::readId() == screen::KNOWN_ID;
   lcdInit();
-  memset(fb, 0, 32768); present();
-  digitalWrite(LCD_BL, HIGH);
+  screen::begin(known, fb, lcdStartPlain, [](uint8_t c, const uint8_t* d, size_t n) { lcdCmd(c, d, n); }, presentNow);
 }
 
 #ifdef TEST_PATTERN

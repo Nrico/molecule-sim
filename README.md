@@ -33,8 +33,8 @@ These are real simulations and not recordings, so no two runs are the same. On t
 
 Everything is built in, so there's nothing to wire. The maker has a page with [specs and pins](https://www.wemos.cc/en/latest/s3/s3_mini_pro.html), a [schematic](https://www.wemos.cc/en/latest/_static/files/sch_s3_mini_pro_v1.0.0.pdf) and [dimensions](https://www.wemos.cc/en/latest/_static/files/dim_s3_mini_pro_v1.0.0.pdf).
 
-> [!IMPORTANT]
-> The board is sold with one of two screens, **ST7789** or **GC9A01**, and they look alike. Molecule Sim was made on the **ST7789** version and hasn't been tried on the other. Ask the seller which one they ship.
+> [!NOTE]
+> The board is sold with more than one kind of screen, and they look alike. The kind Molecule Sim was made on is recognized and starts by itself. On any other, the first start shows test cards: press any button on the board while the card has **no red edge**. Only the first kind has been tried on a real board, so if none of the cards looks right, please open an issue.
 
 | Seller | Screen |
 |---|---|
@@ -52,7 +52,7 @@ Everything is built in, so there's nothing to wire. The maker has a page with [s
 1. Plug the board into your computer with a USB-C cable that carries data.
 2. [Open the installer](https://nrico.github.io/molecule-sim/) in Chrome or Edge and press **Install**.
 3. Choose **USB JTAG/serial debug unit** in the browser's list and press **Connect**.
-4. Watch the cable on the page fill up. The board restarts and the tour begins.
+4. Watch the cable on the page fill up. The board restarts and the tour begins. If it shows a test card first, press any button on the board while the card has no red edge.
 
 Installing replaces whatever is on the board now. The page checks that it's the right kind of board first, and asks before replacing anything it doesn't recognize. Nothing is sent anywhere: it all happens between your browser and the board.
 
@@ -62,6 +62,7 @@ Installing replaces whatever is on the board now. The page checks that it's the 
 | "Another program is using the board" | Close any serial monitor or other tab that's connected to it. |
 | The install stopped partway | Press Try again. An unfinished install can't harm the board. |
 | The screen stays dark | Unplug the board and plug it back in. |
+| You picked the wrong test card, or the screen is black or scrambled | The wrong screen was chosen. Hold the **right button** while you plug the board in, then press any button when the card has no red edge. |
 
 ## How it works
 

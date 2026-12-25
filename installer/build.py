@@ -12,7 +12,7 @@ from parts import s3_mini_pro, laptop, cable
 from scenes import SCENES
 BOOT_APP0 = pathlib.Path.home() / ".platformio/packages/framework-arduinoespressif32/tools/partitions/boot_app0.bin"
 # Builds that were released before this one: [size, md5]. The page offers to update boards that have them.
-OLDER = []
+OLDER = [[463632, "fd1f20a737af92a4d6fcccf8aa945fef"]]
 b64 = lambda b: base64.b64encode(b).decode()
 pack = lambda b: b64(gzip.compress(b, 9, mtime=0))
 

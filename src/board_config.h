@@ -11,13 +11,8 @@
 #define LCD_BL     33          // backlight, HIGH = on
 #define LCD_SPI_HZ 40000000    // 40 MHz is the safe start
 
-// Panel window offset inside the controller's GRAM, and scan direction.
-// If the picture is shifted by a pixel or two, or has a stripe on one edge: change LCD_X_OFF / LCD_Y_OFF.
-// If it is mirrored or upside-down: change LCD_MADCTL (0x00 normal, 0x40 mirror X, 0x80 mirror Y, 0xC0 both = 180 deg).
-// If red and blue are swapped: use 0xC8 (adds the BGR bit).
-#define LCD_X_OFF   2
-#define LCD_Y_OFF   1
-#define LCD_MADCTL  0xC8
+// The two kinds of screen and where the picture goes in their memory: screen_choice.h.
+#define LCD_MADCTL  0x08       // BGR, not mirrored
 #define LCD_INVERT  1          // this panel needs colour inversion ON
 
 // ---- user buttons (active low) ----------------------------------------------------------

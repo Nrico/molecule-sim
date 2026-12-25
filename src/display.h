@@ -3,6 +3,7 @@
 #include "driver/gpio.h"
 #include "esp_heap_caps.h"
 #include "board_config.h"
+#include "screen_choice.h"
 static spi_device_handle_t lcd;
 extern uint16_t* fb;               // render target (gfx.cpp), native-endian RGB565
 static uint8_t* dmaBuf[2];         // byte-swapped copies that the DMA engine reads
@@ -24,6 +25,9 @@ static void lcdInit() {
   ESP_ERROR_CHECK(spi_bus_initialize(SPI2_HOST, &bus, SPI_DMA_CH_AUTO));
   spi_device_interface_config_t dev = {}; dev.clock_speed_hz = LCD_SPI_HZ; dev.mode = 0; dev.spics_io_num = LCD_CS; dev.queue_size = 4; dev.pre_cb = preCb;
   ESP_ERROR_CHECK(spi_bus_add_device(SPI2_HOST, &dev, &lcd));
+}
+
+static void lcdStartPlain() {
   digitalWrite(LCD_RST, HIGH); delay(10); digitalWrite(LCD_RST, LOW); delay(20); digitalWrite(LCD_RST, HIGH); delay(120);
   lcdCmd(0x01); delay(120);                                  // software reset
   lcdCmd(0x11); delay(120);                                  // sleep out
@@ -37,12 +41,10 @@ static void lcdInit() {
 // Byte-swap the frame (the panel wants big-endian pixels), wait for the previous DMA, then queue this one.
 static void present() {
   uint16_t* out = (uint16_t*)dmaBuf[curBuf];
-  for (int y=0; y<128; ++y) for(int x=0; x<128; ++x) {
-    int dx=127-x, dy=127-y; // 180 degrees without changing panel offsets
-    out[dy*128+dx]=__builtin_bswap16(fb[y*128+x]);
-  }
+  for (int i = 0; i < 128 * 128; ++i) out[i] = __builtin_bswap16(fb[i]);
   if (inflight) { spi_transaction_t* r; for (int i = 0; i < 2; i++) spi_device_get_trans_result(lcd, &r, portMAX_DELAY); inflight = false; }
-  uint8_t ca[4] = {0, (uint8_t)LCD_X_OFF, 0, (uint8_t)(LCD_X_OFF + 127)}, ra[4] = {0, (uint8_t)LCD_Y_OFF, 0, (uint8_t)(LCD_Y_OFF + 127)};
+  int xo = screen::winX, yo = screen::winY;
+  uint8_t ca[4] = {0, (uint8_t)xo, 0, (uint8_t)(xo + 127)}, ra[4] = {0, (uint8_t)yo, 0, (uint8_t)(yo + 127)};
   lcdCmd(0x2A, ca, 4); lcdCmd(0x2B, ra, 4); lcdCmd(0x2C);
   for (int h = 0; h < 2; h++) {
     spi_transaction_t& t = dataTr[curBuf][h]; memset(&t, 0, sizeof(t));
@@ -50,5 +52,12 @@ static void present() {
     spi_device_queue_trans(lcd, &t, portMAX_DELAY);
   }
   inflight = true; curBuf ^= 1;
+}
+
+// Send the frame and wait until the panel has all of it.
+static void presentNow() {
+  present();
+  spi_transaction_t* r; for (int i = 0; i < 2; i++) spi_device_get_trans_result(lcd, &r, portMAX_DELAY);
+  inflight = false;
 }
 
